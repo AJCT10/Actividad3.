@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Producción Diaria</title>
+<style>
+body{
+  font-family: Arial, sans-serif;
+  background: #f4f6f8;
+  text-align: center;
+  padding: 40px 10px;
+  margin: 0;
+}
+h1{
+  color:#1a73e8;
+  margin-bottom: 20px;
+}
+.caja{
+  background:white;
+  width:360px;
+  margin:0 auto;
+  padding:20px;
+  border-radius:8px;
+  box-shadow:0 0 8px rgba(0,0,0,0.1);
+}
+button{
+  background:#1a73e8;
+  color:white;
+  border:none;
+  padding:10px 18px;
+  border-radius:6px;
+  cursor:pointer;
+}
+button:hover{background:#155bb5;}
+
+table{
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  margin-top: 20px;
+  box-shadow:0 0 8px rgba(0,0,0,0.1);
+}
+th, td{
+  border: 1px solid #ddd;
+  padding: 10px;
+  text-align: center;
+}
+th{
+  background: #1a73e8;
+  color: white;
+}
+tr:nth-child(even){background:#f9f9f9;}
+
+.deficiente { color: red; font-weight: bold; }
+.regular { color: orange; font-weight: bold; }
+.excelente { color: green; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<h1>Registro de Producción</h1>
+<div class="caja">
+  <p>Ingresa los datos solicitados y al final verás el resumen.</p>
+  <button onclick="registrar()">Comenzar</button>
+</div>
+
+<script>
+function registrar(){
+  let trabajador = prompt("Nombre del operario:");
+  if(!trabajador) trabajador = "Operario sin nombre";
+
+  // --- NUEVA LÓGICA ---
+  // Ahora cada día puede tener varios componentes distintos
+  const produccionDiaria = []; // arreglo de días, cada uno con componentes
+
+  let continuarDia;
+  do {
+    const componentesDia = []; // componentes producidos en el día actual
+
+    let continuarComp;
+    do {
+      let tipo = prompt("Tipo de producto (Componente A, Componente B o Componente C):");
+      if(!tipo) tipo = "X";
+      tipo = tipo.toUpperCase();
+
+      let costoUnitario;
+      switch(tipo){
+        case "Componente A": costoUnitario=5000; break;
+        case "Componente B": costoUnitario=7000; break;
+        case "Componente C": costoUnitario=10000; break;
+        default: costoUnitario=0; break;
+      }
+
+      let piezas = parseInt(prompt(`Piezas producidas hoy del componente ${tipo}:`),10);
+      if(isNaN(piezas) || piezas<0) piezas = 0;
+
+      componentesDia.push({ tipo, piezas, costoUnitario });
+
+      continuarComp = confirm("¿Agregar otro componente para este día?");
+    } while (continuarComp);
+
+    produccionDiaria.push(componentesDia);
+
+    continuarDia = confirm("¿Registrar otro día?");
+  } while (continuarDia);
+
+  // --- CÁLCULOS ---
+  let totalGeneral = 0;
+  let costoTotal = 0;
+
+  // calcular totales
+  produccionDiaria.forEach(dia => {
+    dia.forEach(c => {
+      totalGeneral += c.piezas;
+      costoTotal += c.piezas * c.costoUnitario;
+    });
+  });
+
+  let rendimiento, claseRend="";
+  if(totalGeneral < 40){
+    rendimiento ="Deficiente"; claseRend ="deficiente";
+  }else if(totalGeneral <= 80){
+    rendimiento ="Regular"; claseRend ="regular";
+  }else{
+    rendimiento ="Excelente"; claseRend ="excelente";
+  }
+
+  // --- CONSTRUIR TABLA DE RESULTADOS ---
+  let filasDias = "";
+  produccionDiaria.forEach((dia, i) => {
+    filasDias += `
+      <tr><th colspan="3" style="background:#e3f2fd;color:#0d47a1;">Día ${i+1}</th></tr>
+      <tr><th>Componente</th><th>Piezas</th><th>Costo Unitario</th></tr>
+      ${dia.map(c => `
+        <tr>
+          <td>${c.tipo}</td>
+          <td>${c.piezas}</td>
+          <td>$${c.costoUnitario}</td>
+        </tr>
+      `).join("")}
+    `;
+  });
+
+  document.body.innerHTML = `
+    <h1>Resumen de Producción</h1>
+    <table>
+      <tr><th>Operario</th><td colspan="2">${trabajador}</td></tr>
+      <tr><th>Total de Piezas</th><td colspan="2">${totalGeneral}</td></tr>
+      <tr><th>Costo Total</th><td colspan="2">$${costoTotal}</td></tr>
+      <tr><th>Rendimiento</th><td colspan="2" class="${claseRend}">${rendimiento}</td></tr>
+      <tr><th colspan="3">Detalle de Producción por Día</th></tr>
+      ${filasDias}
+    </table>
+
+    <button style="margin-top:20px;" onclick="location.reload()">Registrar otro operario</button>
+  `;
+}
+</script>
+
+</body>
+</html>
+
